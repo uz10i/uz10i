@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portföy Yatırımcı İlişkileri</title>
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2962ff;
+            --secondary-color: #00c853;
+            --danger-color: #ff1744;
+            --dark-bg: #0a0e27;
+            --card-bg: #131722;
+            --text-primary: #d1d4dc;
+            --text-secondary: #787b86;
+            --border-color: #2a2e39;
+            --success-color: #26a69a;
+            --warning-color: #ff9800;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav a:hover {
+            color: var(--primary-color);
+        }
+
+        .nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-color);
+            transition: width 0.3s;
+        }
+
+        .nav a:hover::after {
+            width: 100%;
+        }
+
+        /* TradingView Ticker Tape */
+        .ticker-tape {
+            height: 46px;
+            overflow: hidden;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #1a1f3a 0%, #0a0e27 100%);
+            padding: 4rem 0;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sections */
+        .section {
+            padding: 4rem 0;
+        }
+
+        .section-dark {
+            background-color: #0d1117;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(41, 98, 255, 0.2);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card h3 {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            color: var(--text-primary);
+        }
+
+        .stat-change {
+            font-size: 0.9rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .stat-change.positive {
+            color: var(--secondary-color);
+            background-color: rgba(0, 200, 83, 0.1);
+        }
+
+        .stat-change.negative {
+            color: var(--danger-color);
+            background-color: rgba(255, 23, 68, 0.1);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            margin-bottom: 3rem;
+        }
+
+        #tradingview_chart {
+            height: 500px;
+        }
+
+        #market-overview-widget {
+            height: 400px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Holdings Section */
+        .holdings-section {
+            margin-top: 3rem;
+        }
+
+        .holdings-section h3 {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+
+        .holdings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .holding-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .holding-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(41, 98, 255, 0.15);
+        }
+
+        .holding-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .holding-header h4 {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+        }
+
+        .holding-badge {
+            background-color: rgba(41, 98, 255, 0.2);
+            color: var(--primary-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .holding-details {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: rgba(10, 14, 39, 0.5);
+            border-radius: 8px;
+        }
+
+        .holding-detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .holding-detail-row span:first-child {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .holding-detail-row span:last-child {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .profit-loss {
+            font-weight: 700 !important;
+        }
+
+        .profit-loss.positive {
+            color: var(--secondary-color) !important;
+        }
+
+        .profit-loss.negative {
+            color: var(--danger-color) !important;
+        }
+
+        .tradingview-widget-mini {
+            height: 200px;
+            margin-top: 1rem;
+        }
+
+        /* Reports Grid */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .report-card {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(41, 98, 255, 0.2);
+        }
+
+        .report-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .report-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .report-card p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #1e88e5);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(41, 98, 255, 0.4);
+        }
+
+        /* Contact Section */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 3rem;
+        }
+
+        .contact-info h3,
+        .contact-form h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-icon {
+            font-size: 1.5rem;
+            background-color: var(--card-bg);
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .contact-item strong {
+            display: block;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .contact-item p {
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Contact Form */
+        .contact-form {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            background-color: var(--dark-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .contact-form button {
+            width: 100%;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 3rem 0 1rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .footer-section p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section ul li a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-section ul li a:hover {
+            color: var(--primary-color);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+            text-align: center;
+        }
+
+        .footer-bottom p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .disclaimer {
+            font-size: 0.8rem !important;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .stats-grid,
+            .holdings-grid,
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header .container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card,
+        .holding-card,
+        .report-card {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>📊 Portföy Yönetimi</h1>
+            </div>
+            <nav class="nav">
+                <a href="#overview">Genel Bakış</a>
+                <a href="#performance">Performans</a>
+                <a href="#reports">Raporlar</a>
+                <a href="#contact">İletişim</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- TradingView Ticker Tape -->
+    <div class="tradingview-widget-container ticker-tape">
+        <div class="tradingview-widget-container__widget"></div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h2>Yatırımcı İlişkileri Portalı</h2>
+            <p>Portföy performansımızı ve finansal verilerimizi gerçek zamanlı olarak takip edin</p>
+        </div>
+    </section>
+
+    <!-- Portfolio Overview -->
+    <section id="overview" class="section">
+        <div class="container">
+            <h2 class="section-title">Portföy Genel Bakış</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <h3>Toplam Değer</h3>
+                    <p class="stat-value" id="totalValue">$0</p>
+                    <span class="stat-change positive" id="totalChange">+0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <h3>Toplam Kar/Zarar</h3>
+                    <p class="stat-value" id="totalProfitLoss">$0</p>
+                    <span class="stat-change" id="totalProfitLossPercent">0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <h3>Yıllık Getiri</h3>
+                    <p class="stat-value" id="yearlyReturn">0%</p>
+                    <span class="stat-change positive">YTD</span>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🏢</div>
+                    <h3>Varlık Sayısı</h3>
+                    <p class="stat-value" id="assetCount">0</p>
+                    <span class="stat-change">Aktif</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stock Performance with TradingView -->
+    <section id="performance" class="section section-dark">
+        <div class="container">
+            <h2 class="section-title">Hisse Performansı</h2>
+
+            <!-- TradingView Advanced Chart -->
+            <div class="chart-container">
+                <div id="tradingview_chart"></div>
+            </div>
+
+            <!-- Holdings Table -->
+            <div class="holdings-section">
+                <h3>Portföy Varlıkları</h3>
+                <div class="holdings-grid" id="holdingsContainer">
+                    <!-- Holdings will be dynamically generated -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Financial Reports -->
+    <section id="reports" class="section">
+        <div class="container">
+            <h2 class="section-title">Finansal Raporlar ve Sunumlar</h2>
+
+            <div class="reports-grid">
+                <div class="report-card">
+                    <div class="report-icon">📄</div>
+                    <h3>Q4 2024 Raporu</h3>
+                    <p>Çeyrek dönem finansal performans raporu</p>
+                    <button class="btn btn-primary">İndir (PDF)</button>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-icon">📊</div>
+                    <h3>Yıllık Rapor 2024</h3>
+                    <p>Yıllık finansal tablolar ve analiz</p>
+                    <button class="btn btn-primary">İndir (PDF)</button>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-icon">🎤</div>
+                    <h3>Yatırımcı Sunumu</h3>
+                    <p>Son dönem yatırımcı sunumu</p>
+                    <button class="btn btn-primary">İndir (PDF)</button>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-icon">📈</div>
+                    <h3>ESG Raporu</h3>
+                    <p>Çevresel, sosyal ve yönetişim raporu</p>
+                    <button class="btn btn-primary">İndir (PDF)</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Market Overview Widget -->
+    <section class="section section-dark">
+        <div class="container">
+            <h2 class="section-title">Piyasa Genel Bakış</h2>
+            <div id="market-overview-widget"></div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section">
+        <div class="container">
+            <h2 class="section-title">İletişim</h2>
+
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <h3>Yatırımcı İlişkileri Departmanı</h3>
+                    <div class="contact-item">
+                        <span class="contact-icon">📧</span>
+                        <div>
+                            <strong>E-posta</strong>
+                            <p>investor.relations@company.com</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <span class="contact-icon">📞</span>
+                        <div>
+                            <strong>Telefon</strong>
+                            <p>+90 212 XXX XX XX</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <span class="contact-icon">📍</span>
+                        <div>
+                            <strong>Adres</strong>
+                            <p>İstanbul, Türkiye</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-form">
+                    <h3>Bize Ulaşın</h3>
+                    <form id="contactForm">
+                        <input type="text" placeholder="Adınız" required>
+                        <input type="email" placeholder="E-posta" required>
+                        <textarea placeholder="Mesajınız" rows="5" required></textarea>
+                        <button type="submit" class="btn btn-primary">Gönder</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Portföy Yönetimi</h4>
+                    <p>Profesyonel portföy yönetimi ve yatırımcı ilişkileri</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Hızlı Bağlantılar</h4>
+                    <ul>
+                        <li><a href="#overview">Genel Bakış</a></li>
+                        <li><a href="#performance">Performans</a></li>
+                        <li><a href="#reports">Raporlar</a></li>
+                        <li><a href="#contact">İletişim</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Yasal</h4>
+                    <ul>
+                        <li><a href="#">Gizlilik Politikası</a></li>
+                        <li><a href="#">Kullanım Şartları</a></li>
+                        <li><a href="#">Risk Bildirimi</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2024 Portföy Yönetimi. Tüm hakları saklıdır.</p>
+                <p class="disclaimer">Yatırım tavsiyesi değildir. Geçmiş performans gelecek getiriyi garanti etmez.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Portfolio data with holdings
+        const portfolioData = {
+            holdings: [
+                {
+                    symbol: 'AAPL',
+                    name: 'Apple Inc.',
+                    exchange: 'NASDAQ',
+                    quantity: 500,
+                    avgBuyPrice: 150,
+                    currentPrice: 0,
+                    category: 'Teknoloji'
+                },
+                {
+                    symbol: 'MSFT',
+                    name: 'Microsoft Corp.',
+                    exchange: 'NASDAQ',
+                    quantity: 300,
+                    avgBuyPrice: 320,
+                    currentPrice: 0,
+                    category: 'Teknoloji'
+                },
+                {
+                    symbol: 'GOOGL',
+                    name: 'Alphabet Inc.',
+                    exchange: 'NASDAQ',
+                    quantity: 200,
+                    avgBuyPrice: 140,
+                    currentPrice: 0,
+                    category: 'Teknoloji'
+                },
+                {
+                    symbol: 'TSLA',
+                    name: 'Tesla Inc.',
+                    exchange: 'NASDAQ',
+                    quantity: 150,
+                    avgBuyPrice: 250,
+                    currentPrice: 0,
+                    category: 'Otomotiv'
+                }
+            ]
+        };
+
+        // Calculate portfolio metrics
+        function calculatePortfolioMetrics() {
+            let totalInvestment = 0;
+            let totalCurrentValue = 0;
+
+            portfolioData.holdings.forEach(holding => {
+                totalInvestment += holding.quantity * holding.avgBuyPrice;
+                totalCurrentValue += holding.quantity * holding.currentPrice;
+            });
+
+            const totalProfitLoss = totalCurrentValue - totalInvestment;
+            const totalProfitLossPercent = (totalProfitLoss / totalInvestment) * 100;
+
+            return {
+                totalInvestment,
+                totalCurrentValue,
+                totalProfitLoss,
+                totalProfitLossPercent
+            };
+        }
+
+        // Update portfolio statistics
+        function updatePortfolioStats() {
+            const metrics = calculatePortfolioMetrics();
+
+            document.getElementById('totalValue').textContent =
+                `$${metrics.totalCurrentValue.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+            document.getElementById('totalProfitLoss').textContent =
+                `$${Math.abs(metrics.totalProfitLoss).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+            const profitLossPercent = document.getElementById('totalProfitLossPercent');
+            const sign = metrics.totalProfitLoss >= 0 ? '+' : '-';
+            profitLossPercent.textContent = `${sign}${Math.abs(metrics.totalProfitLossPercent).toFixed(2)}%`;
+            profitLossPercent.classList.remove('positive', 'negative');
+            profitLossPercent.classList.add(metrics.totalProfitLoss >= 0 ? 'positive' : 'negative');
+
+            document.getElementById('yearlyReturn').textContent =
+                `+${metrics.totalProfitLossPercent.toFixed(2)}%`;
+
+            document.getElementById('assetCount').textContent =
+                portfolioData.holdings.length;
+        }
+
+        // Create holding cards dynamically
+        function createHoldingCards() {
+            const container = document.getElementById('holdingsContainer');
+            container.innerHTML = '';
+
+            portfolioData.holdings.forEach(holding => {
+                const investment = holding.quantity * holding.avgBuyPrice;
+                const currentValue = holding.quantity * holding.currentPrice;
+                const profitLoss = currentValue - investment;
+                const profitLossPercent = (profitLoss / investment) * 100;
+
+                const card = document.createElement('div');
+                card.className = 'holding-card';
+                card.innerHTML = `
+                    <div class="holding-header">
+                        <h4>${holding.symbol}</h4>
+                        <span class="holding-badge">${holding.category}</span>
+                    </div>
+                    <div class="holding-details">
+                        <div class="holding-detail-row">
+                            <span>Miktar:</span>
+                            <span>${holding.quantity} adet</span>
+                        </div>
+                        <div class="holding-detail-row">
+                            <span>Ortalama Alış:</span>
+                            <span>$${holding.avgBuyPrice.toFixed(2)}</span>
+                        </div>
+                        <div class="holding-detail-row">
+                            <span>Güncel Fiyat:</span>
+                            <span id="price-${holding.symbol}">$${holding.currentPrice.toFixed(2)}</span>
+                        </div>
+                        <div class="holding-detail-row">
+                            <span>Yatırım:</span>
+                            <span>$${investment.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                        </div>
+                        <div class="holding-detail-row">
+                            <span>Güncel Değer:</span>
+                            <span id="value-${holding.symbol}">$${currentValue.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                        </div>
+                        <div class="holding-detail-row">
+                            <span>Kar/Zarar:</span>
+                            <span class="profit-loss ${profitLoss >= 0 ? 'positive' : 'negative'}" id="pl-${holding.symbol}">
+                                ${profitLoss >= 0 ? '+' : ''}$${profitLoss.toLocaleString('en-US', {minimumFractionDigits: 2})}
+                                (${profitLoss >= 0 ? '+' : ''}${profitLossPercent.toFixed(2)}%)
+                            </span>
+                        </div>
+                    </div>
+                    <div class="tradingview-widget-mini" data-symbol="${holding.exchange}:${holding.symbol}" id="mini-chart-${holding.symbol}"></div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Initialize mini charts after cards are created
+            setTimeout(() => initMiniCharts(), 100);
+        }
+
+        // Simulate fetching real prices (in production, use TradingView API or real data source)
+        function fetchRealPrices() {
+            // Simulating price updates (replace with actual API calls)
+            const priceMultipliers = {
+                'AAPL': 1.15,
+                'MSFT': 1.08,
+                'GOOGL': 1.22,
+                'TSLA': 0.95
+            };
+
+            portfolioData.holdings.forEach(holding => {
+                holding.currentPrice = holding.avgBuyPrice * priceMultipliers[holding.symbol];
+            });
+
+            createHoldingCards();
+            updatePortfolioStats();
+        }
+
+        // Initialize TradingView Advanced Chart Widget
+        function initAdvancedChart() {
+            new TradingView.widget({
+                "width": "100%",
+                "height": 500,
+                "symbol": "NASDAQ:AAPL",
+                "interval": "D",
+                "timezone": "Europe/Istanbul",
+                "theme": "dark",
+                "style": "1",
+                "locale": "tr",
+                "toolbar_bg": "#131722",
+                "enable_publishing": false,
+                "allow_symbol_change": true,
+                "save_image": false,
+                "container_id": "tradingview_chart",
+                "studies": [
+                    "MASimple@tv-basicstudies",
+                    "RSI@tv-basicstudies"
+                ],
+                "backgroundColor": "#131722",
+                "gridColor": "rgba(42, 46, 57, 0.5)",
+                "hide_side_toolbar": false,
+                "withdateranges": true,
+                "details": true,
+                "hotlist": true,
+                "calendar": true
+            });
+        }
+
+        // Initialize TradingView Mini Charts for Holdings
+        function initMiniCharts() {
+            portfolioData.holdings.forEach(holding => {
+                const containerId = `mini-chart-${holding.symbol}`;
+
+                new TradingView.MiniChart({
+                    "container_id": containerId,
+                    "symbol": `${holding.exchange}:${holding.symbol}`,
+                    "locale": "tr",
+                    "dateRange": "12M",
+                    "colorTheme": "dark",
+                    "trendLineColor": "#2962FF",
+                    "underLineColor": "rgba(41, 98, 255, 0.3)",
+                    "isTransparent": true,
+                    "autosize": true,
+                    "largeChartUrl": ""
+                });
+            });
+        }
+
+        // Initialize Market Overview Widget
+        function initMarketOverview() {
+            new TradingView.widget({
+                "width": "100%",
+                "height": 400,
+                "symbolsGroups": [
+                    {
+                        "name": "Indices",
+                        "symbols": [
+                            { "name": "FOREXCOM:SPXUSD", "displayName": "S&P 500" },
+                            { "name": "FOREXCOM:NSXUSD", "displayName": "Nasdaq 100" },
+                            { "name": "FOREXCOM:DJI", "displayName": "Dow 30" }
+                        ]
+                    },
+                    {
+                        "name": "Portföy",
+                        "symbols": portfolioData.holdings.map(h => ({
+                            "name": `${h.exchange}:${h.symbol}`
+                        }))
+                    },
+                    {
+                        "name": "Kripto",
+                        "symbols": [
+                            { "name": "BITSTAMP:BTCUSD", "displayName": "Bitcoin" },
+                            { "name": "BITSTAMP:ETHUSD", "displayName": "Ethereum" }
+                        ]
+                    }
+                ],
+                "showSymbolLogo": true,
+                "colorTheme": "dark",
+                "isTransparent": false,
+                "locale": "tr",
+                "backgroundColor": "#131722",
+                "container_id": "market-overview-widget"
+            });
+        }
+
+        // Initialize ticker tape in header
+        function initHeaderTickerTape() {
+            const tickerContainer = document.querySelector('.ticker-tape .tradingview-widget-container__widget');
+            if (tickerContainer) {
+                const script = document.createElement('script');
+                script.type = 'text/javascript';
+                script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+                script.async = true;
+                script.innerHTML = JSON.stringify({
+                    "symbols": [
+                        { "proName": "FOREXCOM:SPXUSD", "title": "S&P 500" },
+                        { "proName": "FOREXCOM:NSXUSD", "title": "US 100" },
+                        { "proName": "FX_IDC:EURUSD", "title": "EUR to USD" },
+                        { "proName": "BITSTAMP:BTCUSD", "title": "Bitcoin" },
+                        ...portfolioData.holdings.map(h => ({
+                            "proName": `${h.exchange}:${h.symbol}`,
+                            "title": h.symbol
+                        }))
+                    ],
+                    "showSymbolLogo": true,
+                    "colorTheme": "dark",
+                    "isTransparent": true,
+                    "displayMode": "adaptive",
+                    "locale": "tr"
+                });
+                tickerContainer.appendChild(script);
+            }
+        }
+
+        // Smooth scroll for navigation
+        function initSmoothScroll() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        }
+
+        // Contact form handler
+        function initContactForm() {
+            const form = document.getElementById('contactForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    alert('Mesajınız alındı! En kısa sürede size dönüş yapacağız.');
+                    form.reset();
+                });
+            }
+        }
+
+        // Initialize all widgets and features when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Initializing Investor Relations Portal...');
+
+            // Fetch real prices and initialize
+            fetchRealPrices();
+
+            // Initialize TradingView widgets
+            setTimeout(() => {
+                initHeaderTickerTape();
+                initAdvancedChart();
+                initMarketOverview();
+            }, 100);
+
+            // Initialize interactive features
+            initSmoothScroll();
+            initContactForm();
+
+            console.log('Portal initialized successfully!');
+        });
+
+        // Handle window resize
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function() {
+                console.log('Window resized - charts will auto-adjust');
+            }, 250);
+        });
+    </script>
+</body>
+</html>
